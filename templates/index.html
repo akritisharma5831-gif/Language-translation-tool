@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Language Translator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Language Translator</h1>
+
+    <div class="lang-row">
+      <select id="sourceLang">
+        {% for code, name in languages.items() %}
+          <option value="{{ code }}" {% if code == 'en' %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+
+      <button id="swapBtn">⇄</button>
+
+      <select id="targetLang">
+        {% for code, name in languages.items() %}
+          <option value="{{ code }}" {% if code == 'hi' %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <textarea id="sourceText" rows="5" placeholder="Enter text to translate..."></textarea>
+
+    <button id="translateBtn">Translate</button>
+    <p id="errorMsg" class="error"></p>
+
+    <div class="result-box">
+      <p id="outputText">Translation will appear here.</p>
+      <div class="actions">
+        <button id="copyBtn">Copy</button>
+        <button id="speakBtn">🔊 Speak</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sourceText = document.getElementById("sourceText");
+    const outputText = document.getElementById("outputText");
+    const sourceLang = document.getElementById("sourceLang");
+    const targetLang = document.getElementById("targetLang");
+    const translateBtn = document.getElementById("translateBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const copyBtn = document.getElementById("copyBtn");
+    const speakBtn = document.getElementById("speakBtn");
+    const swapBtn = document.getElementById("swapBtn");
+
+    translateBtn.onclick = async () => {
+      const text = sourceText.value.trim();
+      errorMsg.textContent = "";
+      if (!text) {
+        errorMsg.textContent = "Please enter some text.";
+        return;
+      }
+      outputText.textContent = "Translating...";
+      try {
+        const res = await fetch("/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            source: sourceLang.value,
+            target: targetLang.value
+          })
+        });
+        const data = await res.json();
+        if (data.error) {
+          errorMsg.textContent = data.error;
+          outputText.textContent = "Translation will appear here.";
+        } else {
+          outputText.textContent = data.translated;
+        }
+      } catch (err) {
+        errorMsg.textContent = "Network error. Check your connection.";
+      }
+    };
+
+    swapBtn.onclick = () => {
+      const tmp = sourceLang.value;
+      sourceLang.value = targetLang.value;
+      targetLang.value = tmp;
+    };
+
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(outputText.textContent);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
+    };
+
+    speakBtn.onclick = () => {
+      const utter = new SpeechSynthesisUtterance(outputText.textContent);
+      utter.lang = targetLang.value;
+      speechSynthesis.speak(utter);
+    };
+  </script>
+</body>
+</html>
