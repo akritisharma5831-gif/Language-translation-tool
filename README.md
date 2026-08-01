@@ -57,4 +57,4 @@ language-translation-tool/
 
 ## Screenshot
 
-![App screenshot](Screenshot 2026-08-01 225136.png)
+![App screenshot](Screenshot.png)
