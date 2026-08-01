@@ -3,7 +3,7 @@
 A full-stack web app that translates text between multiple languages in real time, with copy and text-to-speech support.
 
 🔗 **Live demo:** https://language-translation-tool.onrender.com
-📂 **Source code:** https://github.com/akritisharma5831-gif/language-translation-tool
+📂 **Source code:** https://github.com/akritisharma5831-gif/CodeAlpha_Language-translation-tool.git
 
 ## Features
 
@@ -30,7 +30,7 @@ A full-stack web app that translates text between multiple languages in real tim
 ## Running Locally
 
 \```bash
-git clone https://github.com/akritisharma5831-gif/language-translation-tool.git
+git clone https://github.com/akritisharma5831-gif/CodeAlpha_Language-translation-tool.git
 cd language-translation-tool
 python -m venv venv
 venv\Scripts\activate # Windows
